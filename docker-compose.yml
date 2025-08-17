@@ -1,0 +1,46 @@
+---
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - 8080:80
+    depends_on:
+      - backend
+    container_name: frontend
+    networks:
+      - web-app
+  backend:
+    build: ./backend
+    ports:
+      - 5000:5000
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    depends_on:
+      - db
+    networks:
+      - web-app
+    container_name: backend
+  db:
+    image: mysql:8
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - web-app
+    container_name: database
+volumes:
+  db_data:
+networks:
+  web-app:
+    driver: bridge
+    name: web-app
+...
